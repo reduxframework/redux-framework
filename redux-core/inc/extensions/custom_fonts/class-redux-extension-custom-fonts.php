@@ -5,7 +5,7 @@
  * @package Redux
  * @author  Kevin Provance <kevin.provance@gmail.com> & Dovy Paukstys <dovy@reduxframework.com>
  * @class   Redux_Extension_Custom_Fonts
- * @version 4.5.18
+ * @version 4.5.20
  *
  * @noinspection PhpHierarchyChecksInspection
  * @noinspection PhpDocFinalChecksInspection
@@ -26,7 +26,7 @@ if ( ! class_exists( 'Redux_Extension_Custom_Fonts' ) ) {
 		 *
 		 * @var string
 		 */
-		public static $version = '4.5.18';
+		public static $version = '4.5.20';
 
 		/**
 		 * Extension friendly name.
@@ -256,19 +256,22 @@ if ( ! class_exists( 'Redux_Extension_Custom_Fonts' ) ) {
 		}
 
 		/**
-		 * Adds the appropriate mime types to WordPress
+		 * Adds the appropriate mime types to WordPress.
 		 *
 		 * @param array $existing_mimes Mine array.
 		 *
 		 * @return array
 		 */
 		public function custom_upload_mimes( array $existing_mimes = array() ): array {
+			if ( ! function_exists( 'wp_get_current_user' ) || ! Redux_Helpers::current_user_can( $this->parent->args['page_permissions'] ) ) {
+				return $existing_mimes;
+			}
+
 			$existing_mimes['ttf']   = 'font/ttf';
 			$existing_mimes['otf']   = 'font/otf';
 			$existing_mimes['eot']   = 'application/vnd.ms-fontobject';
 			$existing_mimes['woff']  = 'application/font-woff';
 			$existing_mimes['woff2'] = 'application/font-woff2';
-			$existing_mimes['svg']   = 'image/svg+xml';
 			$existing_mimes['zip']   = 'application/zip';
 
 			return $existing_mimes;
@@ -521,10 +524,9 @@ if ( ! class_exists( 'Redux_Extension_Custom_Fonts' ) ) {
 					array(
 						'.zip',
 						'.ttf',
-						'.woff',
 						'.woff2',
+						'.woff',
 						'.eot',
-						'.svg',
 						'.otf',
 					),
 					'',
@@ -589,7 +591,7 @@ if ( ! class_exists( 'Redux_Extension_Custom_Fonts' ) ) {
 				$this->generate_css();
 
 				wp_delete_attachment( $attachment_id, true );
-			} elseif ( 'svg+xml' === $subtype || 'vnd.ms-fontobject' === $subtype || 'x-font-ttf' === $subtype || 'ttf' === $subtype || 'otf' === $subtype || 'font-woff' === $subtype || 'font-woff2' === $subtype || 'application-octet-stream' === $subtype || 'octet-stream' === $subtype ) {
+			} elseif ( 'vnd.ms-fontobject' === $subtype || 'x-font-ttf' === $subtype || 'ttf' === $subtype || 'otf' === $subtype || 'font-woff' === $subtype || 'font-woff2' === $subtype || 'application-octet-stream' === $subtype || 'octet-stream' === $subtype ) {
 				foreach ( $complete as $test ) {
 					if ( $subtype !== $test ) {
 						if ( ! isset( $output[ $test ] ) ) {

@@ -259,10 +259,6 @@ abstract class Redux_Extension_Abstract {
 	public function collect_declared_fields( array $containers, bool $check_permissions = true, ?callable $resolve_option = null ): array {
 		$result = array( 'allowed' => array(), 'options' => array(), 'defaults' => array() );
 
-		if ( empty( $containers ) || ! is_array( $containers ) ) {
-			return $result;
-		}
-
 		foreach ( $containers as $container ) {
 			if ( empty( $container['sections'] ) || ! is_array( $container['sections'] ) ) {
 				continue;
@@ -295,6 +291,36 @@ abstract class Redux_Extension_Abstract {
 					if ( $resolve_option ) {
 						$result['options'][ $field['id'] ]  = $resolve_option( $field['id'] );
 						$result['defaults'][ $field['id'] ] = $this->options_defaults[ $field['id'] ] ?? '';
+					}
+
+					$sub_fields = array();
+					$type       = $field['type'] ?? '';
+
+					if ( 'repeater' === $type && empty( $field['group_values'] ) && ! empty( $field['fields'] ) && is_array( $field['fields'] ) ) {
+						$sub_fields = $field['fields'];
+					} elseif ( 'tabbed' === $type && ! empty( $field['tabs'] ) && is_array( $field['tabs'] ) ) {
+						foreach ( $field['tabs'] as $tab ) {
+							if ( ! empty( $tab['fields'] ) && is_array( $tab['fields'] ) ) {
+								$sub_fields = array_merge( $sub_fields, $tab['fields'] );
+							}
+						}
+					}
+
+					foreach ( $sub_fields as $sub_field ) {
+						if ( empty( $sub_field['id'] ) ) {
+							continue;
+						}
+
+						if ( $check_permissions && ! empty( $sub_field['permissions'] ) && ! Redux_Helpers::current_user_can( $sub_field['permissions'] ) ) {
+							continue;
+						}
+
+						$result['allowed'][ $sub_field['id'] ] = true;
+
+						if ( $resolve_option ) {
+							$result['options'][ $sub_field['id'] ]  = $resolve_option( $sub_field['id'] );
+							$result['defaults'][ $sub_field['id'] ] = $this->options_defaults[ $sub_field['id'] ] ?? '';
+						}
 					}
 				}
 			}

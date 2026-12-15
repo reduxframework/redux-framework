@@ -68,7 +68,7 @@ if ( ! class_exists( 'Redux_Social_Profiles_Shortcode' ) ) {
 						$url = apply_filters( 'redux/extensions/social_profiles/' . $this->parent->args['opt_name'] . '/icon_url', $id, $base_url );
 
 						$html .= '<li style="list-style: none;">';
-						$html .= "<a href='" . $url . "'>";
+						$html .= "<a href='" . esc_url( $url ) . "'>";
 						$html .= Redux_Social_Profiles_Functions::render_icon( $class, $icon, $color, $background, '', false );
 						$html .= '</a>';
 						$html .= '</li>';

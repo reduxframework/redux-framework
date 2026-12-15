@@ -328,7 +328,7 @@ if ( ! class_exists( 'Redux_Social_Profiles_Functions' ) ) {
 				$inline = '';
 			}
 
-			$str = '<i class="' . $icon_class . ' ' . $icon . '" ' . $inline . ' title="' . $title . '"></i>';
+			$str = '<i class="' . esc_attr( $icon_class ) . ' ' . esc_attr( $icon ) . '" ' . $inline . ' title="' . esc_attr( $title ) . '"></i>';
 
 			if ( $output ) {
 				echo $str; // phpcs:ignore WordPress.Security.EscapeOutput

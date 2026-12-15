@@ -4,7 +4,7 @@ Tags: admin, options, theme options, plugin options, options framework
 Requires at least: 5.3
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 4.5.19
+Stable tag: 4.5.20
 License: GPL-3.0+
 License URI: http://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -121,6 +121,18 @@ NOTE: Redux is not intended to be used on its own. It requires a config file pro
 2. Activate the plugin through the 'Plugins' menu in WordPress.
 
 == Changelog ==
+
+= 4.5.20 =
+* Fixed: Color scheme CSS output contains HTML entities.
+* Fixed: Authenticated (Subscriber+) stored XSS via the value of an icon `select` field. Thanks, Maciej Komorowski.
+* Fixed: Authenticated (Contributor+) PHP object injection via post meta in the Metaboxes extension. Thanks, Karthik Ramakrishnan.
+* Fixed: Authenticated (Author+) stored XSS via SVG upload. The Custom Fonts extension no longer adds SVG to the allowed upload types, and only adds font types for users with panel permissions. Thanks, Naiches.
+* Fixed: A user with access to one options panel could save the options of another panel. Thanks, vuxvinh.
+* Fixed: The `get-font-classes.php` build script could be run through a web request.
+* Fixed: Authenticated (Subscriber+) stored XSS via the `gradient-angle` value of a `color_gradient` field. Thanks, Maciej Komorowski.
+* Fixed: Authenticated (Subscriber+) stored XSS via a `social_profiles` field on user profiles. User and term meta is no longer written back to the panel options. Thanks, Maciej Komorowski.
+* Fixed: Authenticated (Subscriber+) stored DOM-based XSS via the value of a `multi_text` field that another field's `required` argument depends on. Thanks, Maciej Komorowski.
+* Release date: December 10, 2026
 
 = 4.5.19 =
 * Fixed: Authenticated (Subscriber+) stored XSS via the image-filter 'value' sub-key of a `media` field.

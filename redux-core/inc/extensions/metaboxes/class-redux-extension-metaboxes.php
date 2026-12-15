@@ -6,7 +6,7 @@
  * @author  Dovy Paukstys <dovy@reduxframework.com> & Kevin Provance <kevin.provance@gmail.com>
  * @class   Redux_Extension_Metaboxes
  *
- * @version 4.5.18
+ * @version 4.5.20
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -26,7 +26,7 @@ if ( ! class_exists( 'Redux_Extension_Metaboxes', false ) ) {
 		 *
 		 * @var string
 		 */
-		public static $version = '4.5.18';
+		public static $version = '4.5.20';
 
 		/**
 		 * Extension friendly name.
@@ -177,16 +177,8 @@ if ( ! class_exists( 'Redux_Extension_Metaboxes', false ) ) {
 			$this->extension_url = site_url( str_replace( trailingslashit( str_replace( '\\', '/', ABSPATH ) ), '', $this->extension_dir ) );
 
 			// Only run metaboxes on the pages/posts, not the front-end.
-			// The DOING_AJAX check allows for redux_post_meta to work inside
-			// AJAX calls. - kp.
-			if ( 'post-new.php' !== $pagenow && 'post.php' !== $pagenow ) {
-				if ( is_admin() ) {
-					if ( defined( 'DOING_AJAX' ) && ! DOING_AJAX ) {
-						return;
-					}
-
-					return;
-				}
+			if ( is_admin() && 'post-new.php' !== $pagenow && 'post.php' !== $pagenow ) {
+				return;
 			}
 
 			if ( 'wp-cron.php' === $pagenow || 'wp-comments-post.php' === $pagenow ) {
@@ -1130,17 +1122,25 @@ if ( ! class_exists( 'Redux_Extension_Metaboxes', false ) ) {
 					}
 				}
 
-				if ( isset( $this->meta[ $id ][ $this->parent->args['opt_name'] ] ) ) {
-					$data = maybe_unserialize( $this->meta[ $id ][ $this->parent->args['opt_name'] ] );
+				$legacy_key = $this->parent->args['opt_name'];
 
-					foreach ( $data as $key => $value ) {
-						$this->meta[ $id ][ $key ] = $value;
-						update_post_meta( $id, $key, $value );
+				if ( isset( $this->meta[ $id ][ $legacy_key ] ) && is_array( $this->meta[ $id ][ $legacy_key ] ) ) {
+					$fields = $this->collect_declared_fields( $this->boxes, false );
+
+					if ( ! empty( $fields['allowed'] ) && ! isset( $fields['allowed'][ $legacy_key ] ) ) {
+						foreach ( $this->meta[ $id ][ $legacy_key ] as $key => $value ) {
+							if ( ! isset( $fields['allowed'][ $key ] ) ) {
+								continue;
+							}
+
+							$this->meta[ $id ][ $key ] = $value;
+							update_post_meta( $id, $key, $value );
+						}
+
+						unset( $this->meta[ $id ][ $legacy_key ] );
+
+						delete_post_meta( $id, $legacy_key );
 					}
-
-					unset( $this->meta[ $id ][ $this->parent->args['opt_name'] ] );
-
-					delete_post_meta( $id, $this->parent->args['opt_name'] );
 				}
 			}
 

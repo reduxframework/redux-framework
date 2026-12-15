@@ -5,7 +5,7 @@
  * @package Redux
  * @author  Dovy Paukstys
  * @class   Redux_Extension_Users
- * @version 4.5.18
+ * @version 4.5.20
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -25,7 +25,7 @@ if ( ! class_exists( 'Redux_Extension_Users' ) ) {
 		 *
 		 * @var string
 		 */
-		public static $version = '4.5.18';
+		public static $version = '4.5.20';
 
 		/**
 		 * Extension friendly name.
@@ -154,6 +154,8 @@ if ( ! class_exists( 'Redux_Extension_Users' ) ) {
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ), 20 );
 
 			if ( in_array( $pagenow, $this->pagenows, true ) ) {
+				$this->parent->never_save_to_db = true;
+
 				// phpcs:ignore WordPress.NamingConventions.ValidHookName
 				add_filter( "redux/{$this->parent->args['opt_name']}/localize", array( $this, 'localize_options' ) );
 
@@ -225,11 +227,13 @@ if ( ! class_exists( 'Redux_Extension_Users' ) ) {
 			$user       = isset( $_GET['user_id'] ) ? sanitize_text_field( wp_unslash( $_GET['user_id'] ) ) : get_current_user_id();
 			$this->meta = Redux_Users::get_user_meta( array( 'user' => $user ) );
 
+			$this->sections = array();
+
 			foreach ( $this->profiles as $bk => $profile ) {
 				$profile['roles'] = isset( $profile['roles'] ) ? (array) $profile['roles'] : array( 'read' );
 
 				if ( ! empty( $profile['sections'] ) ) {
-					$this->sections = $profile['sections'];
+					$this->sections = array_merge( $this->sections, array_values( $profile['sections'] ) );
 
 					$this->users_roles = wp_parse_args( $this->users_roles, $profile['roles'] );
 

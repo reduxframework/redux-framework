@@ -374,6 +374,17 @@
 		return show;
 	};
 
+	/**
+	 * The values of an array parent value to compare with a check value.
+	 *
+	 * @param {Array} parentValue Parent field value.
+	 *
+	 * @return {Array} Values to compare.
+	 */
+	function getCompareValues( parentValue ) {
+		return Array.isArray( parentValue[0] ) ? parentValue[0] : parentValue;
+	}
+
 	$.redux.check_dependencies_visibility = function ( parentValue, data ) {
 		let show        = false;
 		let checkValue  = data.checkValue;
@@ -392,7 +403,8 @@
 			case '=':
 			case 'equals':
 				if ( Array.isArray( parentValue ) ) {
-					$( parentValue[0] ).each(
+					$.each(
+						getCompareValues( parentValue ),
 						function ( idx, val ) {
 							idx = null;
 
@@ -438,7 +450,8 @@
 			case '!=':
 			case 'not':
 				if ( Array.isArray( parentValue ) ) {
-					$( parentValue[0] ).each(
+					$.each(
+						getCompareValues( parentValue ),
 						function ( idx, val ) {
 							idx = null;
 
@@ -540,7 +553,8 @@
 
 							idx = null;
 
-							$( parentValue ).each(
+							$.each(
+								Array.isArray( parentValue ) ? parentValue : [],
 								function ( i, v ) {
 									const toMatch  = v[0];
 									const matchVal = v[1];

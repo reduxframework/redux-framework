@@ -35,3 +35,4 @@ package-lock.json
 package.json
 ruleset.xml
 yarn.lock
+redux-core/inc/lib/get-font-classes.php

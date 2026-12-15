@@ -5,7 +5,7 @@
  * @package Redux
  * @author  Dovy Paukstys
  * @class   Redux_Extension_Taxonomy
- * @version 4.5.18
+ * @version 4.5.20
  * @noinspection PhpIgnoredClassAliasDeclaration
  */
 
@@ -26,7 +26,7 @@ if ( ! class_exists( 'Redux_Extension_Taxonomy' ) ) {
 		 *
 		 * @var string
 		 */
-		public static $version = '4.5.18';
+		public static $version = '4.5.20';
 
 		/**
 		 * Extension friendly name.
@@ -161,6 +161,8 @@ if ( ! class_exists( 'Redux_Extension_Taxonomy' ) ) {
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ), 20 );
 
 			if ( in_array( $pagenow, $this->pagenows, true ) ) {
+				$this->parent->never_save_to_db = true;
+
 				// phpcs:ignore WordPress.NamingConventions.ValidHookName
 				add_filter( "redux/{$this->parent->args['opt_name']}/localize", array( $this, 'localize_options' ) );
 
@@ -239,6 +241,8 @@ if ( ! class_exists( 'Redux_Extension_Taxonomy' ) ) {
 			$this->taxonomy_type = isset( $_GET['taxonomy'] ) ? sanitize_text_field( wp_unslash( $_GET['taxonomy'] ) ) : '';
 			// phpcs:enable WordPress.Security.NonceVerification
 
+			$this->sections = array();
+
 			foreach ( $this->terms as $bk => $term ) {
 
 				// If the tag_ids for this term are set, we're limiting to the current tag id.
@@ -256,7 +260,7 @@ if ( ! class_exists( 'Redux_Extension_Taxonomy' ) ) {
 				}
 
 				if ( ! empty( $term['sections'] ) ) {
-					$this->sections         = $term['sections'];
+					$this->sections         = array_merge( $this->sections, array_values( $term['sections'] ) );
 					$this->parent->sections = array_merge( $this->parent->sections, $term['sections'] );
 
 					$this->taxonomy_types = wp_parse_args( $this->taxonomy_types, $term['taxonomy_types'] );

@@ -60,7 +60,16 @@ if ( ! class_exists( 'Redux_AJAX_Save', false ) ) {
 			}
 
 			if ( isset( $_POST['opt_name'] ) && ! empty( $_POST['opt_name'] ) && isset( $_POST['data'] ) && ! empty( $_POST['data'] ) ) {
-				$redux = Redux::instance( sanitize_text_field( wp_unslash( $_POST['opt_name'] ) ) );
+				if ( sanitize_text_field( wp_unslash( $_POST['opt_name'] ) ) !== $core->args['opt_name'] ) {
+					echo wp_json_encode(
+						array(
+							'status' => esc_html__( 'Invalid request.  Please reload the page and try again.', 'redux-framework' ),
+						)
+					);
+					die();
+				}
+
+				$redux = $core;
 
 				if ( ! empty( $redux->args['opt_name'] ) ) {
 

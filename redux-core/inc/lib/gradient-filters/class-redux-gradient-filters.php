@@ -132,7 +132,7 @@ if ( ! class_exists( 'Redux_Gradient_Filters' ) ) {
 				}
 
 				$output .= '<div class="slider-gradient-angle" ' . $style . '>';
-				$output .= '<div class="label">' . esc_html__( 'Gradient Angle', 'redux-framework' ) . ':  <strong>' . $value['gradient-angle'] . '&deg;</strong></div>';
+				$output .= '<div class="label">' . esc_html__( 'Gradient Angle', 'redux-framework' ) . ':  <strong>' . esc_html( $value['gradient-angle'] ) . '&deg;</strong></div>';
 				$output .= '<div ';
 				$output .= 'class="redux-gradient-slider redux-color-gradient redux-gradient-angle color-gradient-input ' . esc_attr( $field['class'] ) . '"';
 				$output .= 'id="' . esc_attr( $field['id'] ) . '"';
@@ -196,7 +196,7 @@ if ( ! class_exists( 'Redux_Gradient_Filters' ) ) {
 				return $data;
 			}
 
-			$angle = $data['gradient-angle'];
+			$angle = is_numeric( $data['gradient-angle'] ?? '' ) ? (float) $data['gradient-angle'] : 0;
 
 			$w3c_angle = abs( $angle - 450 ) % 360;
 

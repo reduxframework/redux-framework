@@ -877,6 +877,20 @@ function colorNameToHex( colour ) {
 		}
 		return selector;
 	};
+
+	$.redux.escapeMarkup = function ( markup ) {
+		var replaceMap = {
+			'&': '&amp;',
+			'<': '&lt;',
+			'>': '&gt;',
+			'"': '&quot;',
+			'\'': '&#39;',
+		};
+
+		return String( markup ).replace( /[&<>"']/g, function ( match ) {
+			return replaceMap[ match ];
+		} );
+	};
 })( jQuery );
 
 /* global redux */
@@ -1823,6 +1837,17 @@ function redux_hook( object, functionName, callback, before ) {
 		return show;
 	};
 
+	/**
+	 * The values of an array parent value to compare with a check value.
+	 *
+	 * @param {Array} parentValue Parent field value.
+	 *
+	 * @return {Array} Values to compare.
+	 */
+	function getCompareValues( parentValue ) {
+		return Array.isArray( parentValue[0] ) ? parentValue[0] : parentValue;
+	}
+
 	$.redux.check_dependencies_visibility = function ( parentValue, data ) {
 		let show        = false;
 		let checkValue  = data.checkValue;
@@ -1841,7 +1866,8 @@ function redux_hook( object, functionName, callback, before ) {
 			case '=':
 			case 'equals':
 				if ( Array.isArray( parentValue ) ) {
-					$( parentValue[0] ).each(
+					$.each(
+						getCompareValues( parentValue ),
 						function ( idx, val ) {
 							idx = null;
 
@@ -1887,7 +1913,8 @@ function redux_hook( object, functionName, callback, before ) {
 			case '!=':
 			case 'not':
 				if ( Array.isArray( parentValue ) ) {
-					$( parentValue[0] ).each(
+					$.each(
+						getCompareValues( parentValue ),
 						function ( idx, val ) {
 							idx = null;
 
@@ -1989,7 +2016,8 @@ function redux_hook( object, functionName, callback, before ) {
 
 							idx = null;
 
-							$( parentValue ).each(
+							$.each(
+								Array.isArray( parentValue ) ? parentValue : [],
 								function ( i, v ) {
 									const toMatch  = v[0];
 									const matchVal = v[1];

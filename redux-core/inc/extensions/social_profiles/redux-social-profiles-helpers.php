@@ -84,7 +84,7 @@ if ( ! function_exists( 'redux_render_icon_from_id' ) ) {
 
 						return true;
 					} else {
-						$html = '<a class="' . $a_class . '"href="' . $arr['url'] . '">';
+						$html = '<a class="' . esc_attr( $a_class ) . '" href="' . esc_url( $arr['url'] ) . '">';
 
 						$html .= Redux_Social_Profiles_Functions::render_icon( $arr['class'], $arr['icon'], $arr['color'], $arr['background'], '', false );
 						$html .= '</a>';
