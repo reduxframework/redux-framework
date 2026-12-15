@@ -130,9 +130,10 @@ NOTE: Redux is not intended to be used on its own. It requires a config file pro
 * Fixed: A user with access to one options panel could save the options of another panel. Thanks, vuxvinh.
 * Fixed: The `get-font-classes.php` build script could be run through a web request.
 * Fixed: Authenticated (Subscriber+) stored XSS via the `gradient-angle` value of a `color_gradient` field. Thanks, Maciej Komorowski.
-* Fixed: Authenticated (Subscriber+) stored XSS via a `social_profiles` field on user profiles. User and term meta is no longer written back to the panel options. Thanks, Maciej Komorowski.
+* Fixed: Authenticated (Subscriber+) stored XSS via a `social_profiles` field on user profiles. User and term meta is no longer wriptten back to the panel options. Thanks, Maciej Komorowski.
 * Fixed: Authenticated (Subscriber+) stored DOM-based XSS via the value of a `multi_text` field that another field's `required` argument depends on. Thanks, Maciej Komorowski.
-* Release date: December 10, 2026
+* Fixed: Authenticated (Subscriber+) stored XSS via 'marker_info' parameter of the 'google_maps'. Thanks, Maciej Komorowski and Klaudia Gackowska.
+* Release date: December 15, 2026
 
 = 4.5.19 =
 * Fixed: Authenticated (Subscriber+) stored XSS via the image-filter 'value' sub-key of a `media` field.
