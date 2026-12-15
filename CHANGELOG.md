@@ -6,7 +6,7 @@
 * Fixed: Authenticated (Contributor+) PHP object injection via post meta in the Metaboxes extension. Thanks, Karthik Ramakrishnan.
 * Fixed: Authenticated (Author+) stored XSS via SVG upload. The Custom Fonts extension no longer adds SVG to the allowed upload types, and only adds font types for users with panel permissions. Thanks, Naiches.
 * Fixed: A user with access to one options panel could save the options of another panel. Thanks, vuxvinh.
-* Fixed: The `get-font-classes.php` build script could be run through a web request.
+* Fixed: The `get-font-classes.php` build script could be run through a web request. Thanks, Mo A.
 * Fixed: Authenticated (Subscriber+) stored XSS via the `gradient-angle` value of a `color_gradient` field. Thanks, Maciej Komorowski.
 * Fixed: Authenticated (Subscriber+) stored XSS via a `social_profiles` field on user profiles. User and term meta is no longer written back to the panel options. Thanks, Maciej Komorowski.
 * Fixed: Authenticated (Subscriber+) stored DOM-based XSS via the value of a `multi_text` field that another field's `required` argument depends on. Thanks, Maciej Komorowski.
