@@ -74,6 +74,49 @@ if ( ! class_exists( 'Redux_Google_Maps' ) ) {
 			);
 
 			$this->value = wp_parse_args( $this->value, $defaults );
+
+			// Apply the same tag rules to values saved earlier.
+			$this->value['marker_info'] = self::sanitize_marker_info( $this->value['marker_info'] );
+		}
+
+		/**
+		 * Sanitize the marker info value.
+		 *
+		 * Only simple formatting tags are kept, with no attributes other than a link's
+		 * href, target and rel. Keep this list in sync with safeInfoContent() in
+		 * redux-google-maps.js.
+		 *
+		 * @param mixed $value Raw marker info.
+		 *
+		 * @return string
+		 */
+		public static function sanitize_marker_info( $value ): string {
+			if ( ! is_scalar( $value ) ) {
+				return '';
+			}
+
+			$allowed = array(
+				'a'      => array(
+					'href'   => true,
+					'target' => true,
+					'rel'    => true,
+				),
+				'b'      => array(),
+				'strong' => array(),
+				'i'      => array(),
+				'em'     => array(),
+				'br'     => array(),
+				'p'      => array(),
+			);
+
+			/**
+			 * Filter the HTML allowed in google_maps marker info.
+			 *
+			 * @param array $allowed Allowed tags and attributes, in wp_kses() format.
+			 */
+			$allowed = apply_filters( 'redux/google_maps/marker_info/allowed_html', $allowed ); // phpcs:ignore WordPress.NamingConventions.ValidHookName
+
+			return wp_kses( (string) $value, $allowed );
 		}
 
 

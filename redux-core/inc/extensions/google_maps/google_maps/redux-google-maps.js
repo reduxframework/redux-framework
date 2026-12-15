@@ -262,6 +262,8 @@
 				let place;
 				let address;
 				let markerTooltip;
+				let placeContent;
+				let placeName;
 
 				infoWindow.close();
 
@@ -312,7 +314,16 @@
 				}
 
 				// Set the default marker info window with address data.
-				infoWindow.setContent( '<div><strong>' + place.name + '</strong><br>' + address );
+				// Build the content from DOM nodes.
+				placeContent = document.createElement( 'div' );
+				placeName    = document.createElement( 'strong' );
+
+				placeName.textContent = place.name || '';
+				placeContent.appendChild( placeName );
+				placeContent.appendChild( document.createElement( 'br' ) );
+				placeContent.appendChild( document.createTextNode( address ) );
+
+				infoWindow.setContent( placeContent );
 				infoWindow.open( g_map, g_marker );
 
 				// Run Geolocation.
@@ -361,11 +372,89 @@
 				const infoValue = document.getElementById( marker_info ).value;
 
 				if ( '' !== infoValue ) {
-					infoWindow.setContent( infoValue );
+
+					// Show marker info with basic formatting only.
+					infoWindow.setContent( redux.field_objects.google_maps.safeInfoContent( infoValue ) );
 					infoWindow.open( g_map, g_marker );
 				}
 			}
 		);
+	};
+
+	/**
+	 * Build info window content from marker info.
+	 *
+	 * Only basic formatting tags are kept. Links keep an http(s), mailto or #anchor href;
+	 * other attributes are dropped. Keep the tag list in sync with
+	 * Redux_Google_Maps::sanitize_marker_info().
+	 *
+	 * @param {string} html Marker info value.
+	 *
+	 * @return {HTMLElement} Element for InfoWindow.setContent().
+	 */
+	redux.field_objects.google_maps.safeInfoContent = function ( html ) {
+		const allowedTags = [ 'A', 'B', 'STRONG', 'I', 'EM', 'BR', 'P' ];
+		const doc         = new DOMParser().parseFromString( html, 'text/html' );
+		const out         = document.createElement( 'div' );
+
+		// Keep line breaks from plain-text values.
+		out.style.whiteSpace = 'pre-line';
+
+		function copy( src, dest ) {
+			src.childNodes.forEach(
+				function ( node ) {
+					let el;
+					let href;
+					let url;
+
+					if ( Node.TEXT_NODE === node.nodeType ) {
+						dest.appendChild( document.createTextNode( node.textContent ) );
+						return;
+					}
+
+					if ( Node.ELEMENT_NODE !== node.nodeType ) {
+						return;
+					}
+
+					// Drop tags that are not allowed, but keep their text.
+					if ( ! allowedTags.includes( node.tagName ) ) {
+						copy( node, dest );
+						return;
+					}
+
+					el = document.createElement( node.tagName.toLowerCase() );
+
+					if ( 'A' === node.tagName ) {
+						href = ( node.getAttribute( 'href' ) || '' ).trim();
+
+						if ( href.startsWith( '#' ) ) {
+
+							// Same-page anchor: keep it in this tab.
+							el.setAttribute( 'href', href );
+						} else {
+							try {
+								url = new URL( href, window.location.href );
+
+								if ( [ 'http:', 'https:', 'mailto:' ].includes( url.protocol ) ) {
+									el.href   = url.href;
+									el.target = '_blank';
+									el.rel    = 'noopener noreferrer';
+								}
+							} catch ( e ) {
+								// Invalid URL: keep the link text only.
+							}
+						}
+					}
+
+					copy( node, el );
+					dest.appendChild( el );
+				}
+			);
+		}
+
+		copy( doc.body, out );
+
+		return out;
 	};
 
 	/* FILL IN ADDRESS FUNCTION */
