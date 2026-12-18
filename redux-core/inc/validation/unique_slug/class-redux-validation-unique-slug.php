@@ -39,13 +39,9 @@ if ( ! class_exists( 'Redux_Validation_Unique_Slug', false ) ) {
 			}
 
 			// Post slugs must be unique across all posts.
-			$result = wp_cache_get( 'redux-post-name' );
-			if ( false === $result ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$post_name_check = $wpdb->get_var( $wpdb->prepare( "SELECT post_name FROM $wpdb->posts WHERE post_name = %s LIMIT 1", $slug ) );
-
-				wp_cache_set( 'redux-post-name', $post_name_check );
-			}
+			// Not cached: the answer depends on the slug, and a cached answer would outlive new posts.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$post_name_check = $wpdb->get_var( $wpdb->prepare( "SELECT post_name FROM $wpdb->posts WHERE post_name = %s LIMIT 1", $slug ) );
 
 			/**
 			 * Filter whether the post slug would be bad as a flat slug.
@@ -62,13 +58,8 @@ if ( ! class_exists( 'Redux_Validation_Unique_Slug', false ) ) {
 				do {
 					$alt_post_name = _truncate_post_slug( $slug, 200 - ( strlen( $suffix ) + 1 ) ) . "-$suffix";
 
-					$result = wp_cache_get( 'redux-alt-post-name' );
-					if ( false === $result ) {
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-						$post_name_check = $wpdb->get_var( $wpdb->prepare( "SELECT post_name FROM $wpdb->posts WHERE post_name = %s LIMIT 1", $alt_post_name ) );
-
-						wp_cache_set( 'redux-alt-post-name', $result );
-					}
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+					$post_name_check = $wpdb->get_var( $wpdb->prepare( "SELECT post_name FROM $wpdb->posts WHERE post_name = %s LIMIT 1", $alt_post_name ) );
 
 					++$suffix;
 				} while ( $post_name_check );
